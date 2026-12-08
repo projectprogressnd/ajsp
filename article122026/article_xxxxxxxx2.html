@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://ajsp.uz">
+    <title>Article Under Review | Academic Journal</title>
+    <!-- Мета-теги для скрипта автоматизации -->
+    <meta name="article-date" content="2026-11-17">
+    <meta name="article-issue" content="2026-yil, 10-son">
+    <meta name="article-doi" content="10.5281/ajsp.2026">
+    <meta name="article-authors" content="Ikramov Nodir Dilmuratovich">	
+    <!-- favicon.ico -->
+    <link rel="icon" type="image/x-icon" href="https://ajsp.uz/images/favicon.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="https://ajsp.uz/images/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://ajsp.uz/css/all.min.css">
+    <link rel="stylesheet" href="https://ajsp.uz/style.css">
+    <style>
+        /* Выравнивание содержимого карточки по высоте */
+        .article-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            margin-bottom: 0;
+            width: 100%;
+        }
+
+        .article-title {
+            font-size: 1.25rem;
+            line-height: 1.4;
+            margin-bottom: 5px;
+            color: var(--primary-navy);
+            text-transform: uppercase;
+        }
+
+        .meta-info {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .meta-item strong {
+            color: var(--primary-navy);
+        }
+
+        /* Панель кнопок над PDF-файлом */
+        .pdf-toolbar {
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pdf-file-info {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary-navy);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pdf-file-info i {
+            color: var(--accent-cyan);
+            font-size: 1rem;
+        }
+
+        .pdf-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-pdf-action {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-dark);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-pdf-action i {
+            color: var(--accent-cyan);
+        }
+
+        .btn-pdf-action:hover {
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow-shadow);
+        }
+
+        /* Контейнер просмотра PDF */
+        .pdf-viewer-wrapper {
+            width: 100%;
+            max-width: 100%;
+            height: 75vh;
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-light);
+            box-shadow: var(--glow-shadow);
+            box-sizing: border-box;
+            -webkit-overflow-scrolling: touch; /* Плавная прокрутка*/
+        }
+
+        .pdf-viewer-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* 1. Сначала скрываем кнопку на ПК (глобально) */
+        .btn-mobile-only {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .pdf-viewer-wrapper {
+                display: none !important;
+            }
+            .pdf-toolbar {
+                border-radius: 8px !important;
+                border-bottom: 1px solid var(--border-color) !important;
+                margin-bottom: 20px;
+            }
+            /* Делаем кнопку просмотра широкой и переносим её на отдельную строку под ними */
+            .btn-mobile-only {
+                display: flex !important;
+                width: 100%;
+                margin-top: 10px;
+                justify-content: center;
+                align-items: center;
+                gap: 8px;
+                padding: 10px 16px;
+                font-size: 0.95rem;
+                box-sizing: border-box;
+            }
+        }
+
+        /* === АНИМИРОВАННЫЙ БЛОК СТАТУСА СТАТЬИ === */
+        .review-center-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 58vh;
+            padding: 20px 0;
+        }
+
+        .review-status-card {
+            max-width: 720px;
+            width: 100%;
+            text-align: center;
+            padding: 56px 40px;
+            position: relative;
+            overflow: hidden;
+            animation: cardFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .review-status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            animation: topLineSweep 3.5s ease-in-out infinite;
+        }
+
+        .review-icon-ring {
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 24px;
+            border-radius: 50%;
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--accent-cyan);
+            box-shadow: var(--glow-shadow);
+            animation: floatIcon 3s ease-in-out infinite alternate;
+        }
+
+        .review-animated-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.95rem;
+            font-weight: 700;
+            line-height: 1.35;
+            margin-bottom: 16px;
+            background: linear-gradient(
+                110deg,
+                var(--primary-navy) 0%,
+                var(--primary-navy) 35%,
+                var(--accent-cyan) 50%,
+                var(--primary-navy) 65%,
+                var(--primary-navy) 100%
+            );
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: textShimmer 4.5s linear infinite;
+        }
+
+        .review-subtext {
+            color: var(--text-muted);
+            font-size: 1.02rem;
+            max-width: 540px;
+            margin: 0 auto 28px;
+        }
+
+        .review-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-cyan);
+        }
+
+        .review-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            animation: dotBounce 1.4s ease-in-out infinite;
+        }
+
+        .review-dot:nth-child(2) { animation-delay: 0.2s; }
+        .review-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes cardFadeIn {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes topLineSweep {
+            0% { left: -60%; }
+            100% { left: 120%; }
+        }
+
+        @keyframes floatIcon {
+            from { transform: translateY(-4px); }
+            to { transform: translateY(4px); }
+        }
+
+        @keyframes textShimmer {
+            0% { background-position: 200% center; }
+            100% { background-position: -200% center; }
+        }
+
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; }
+            40% { transform: scale(1.2); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .review-status-card { padding: 40px 22px; }
+            .review-animated-title { font-size: 1.45rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a href="/" class="logo-area">
+                <img src="https://ajsp.uz/images/logo.svg" alt="AJSP Logo" style="height: 42px; width: auto;">
+                <div>
+                    <div class="brand-title">Academic Journal</div>
+                    <div class="brand-subtitle">Science & Progress</div>
+                </div>
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="/">Bosh sahifa</a></li>
+                    <li><a href="https://ajsp.uz/about.html">Jurnal haqida</a></li>
+                    <li><a href="https://ajsp.uz/authors.html">Mualliflarga</a></li>
+                    <li><a href="https://ajsp.uz/archive.html" class="active">Arxiv</a></li>
+                    <li><a href="https://ajsp.uz/payment.html">To'lov</a></li>
+                    <li><a href="https://ajsp.uz/contact.html">Aloqa</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="main-container" style="grid-template-columns: 1fr;">
+        <main>
+            <div class="review-center-wrapper">
+                <div class="card review-status-card">
+                    <div class="review-icon-ring">
+                        <i class="fa-solid fa-file-pen"></i>
+                    </div>
+                    <h1 class="review-animated-title">
+                        Maqola ko‘rib chiqilmoqda va tez orada e’lon qilinadi.
+                    </h1>
+                    <p class="review-subtext">
+                        Ushbu qo‘lyozma hozirda tahririyat tomonidan baholanmoqda va taqriz qilinmoqda. Sabringiz uchun rahmat.
+                    </p>
+                    <div class="review-dots">
+                        <span class="review-dot"></span>
+                        <span class="review-dot"></span>
+                        <span class="review-dot"></span>
+                        <span style="margin-left: 6px;">Ekspert baholashi jarayonda</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer>&copy; 2026 Academic Journal of Science and Progress. Barcha huquqlar himoyalangan.</footer>
+
+    <script src="theme.js"></script>
+    <script>
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href);
+            alert("Maqola havolasi nusxalandi!");
+        }
+    </script>
+    
+</body>
+</html>
